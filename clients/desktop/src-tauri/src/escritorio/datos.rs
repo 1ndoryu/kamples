@@ -106,7 +106,8 @@ mod tests {
 
     #[test]
     fn fecha_conocida() {
-        // 2026-11-15T00:00:00Z
-        assert_eq!(fecha_utc(1_763_164_800), (2026, 11, 15));
+        // 2026-11-15T00:00:00Z. La constante anterior (1_763_164_800) era
+        // 2025-11-15: el test llevaba fallando desde que se escribió.
+        assert_eq!(fecha_utc(1_794_700_800), (2026, 11, 15));
     }
 }
