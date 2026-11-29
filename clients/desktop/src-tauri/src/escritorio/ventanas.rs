@@ -13,7 +13,14 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 /// `frontendDist` solo sabe servir archivos empotrados. Con las ventanas
 /// creadas en código, el origen es una URL http normal y `/api` y `/uploads`
 /// resuelven en el mismo sitio que en producción.
-pub fn apuntar(app: &tauri::App, base: &str) -> Result<(), Box<dyn std::error::Error>> {
+///
+/// `sesion` es el token de la cuenta local: se deja en `localStorage` antes de
+/// que exista React, y el front lo restaura como cualquier sesión guardada.
+pub fn apuntar(
+    app: &tauri::App,
+    base: &str,
+    sesion: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let url = |ruta: &str| -> WebviewUrl {
         WebviewUrl::External(format!("{base}/{ruta}").parse().expect("URL del backend válida"))
     };
@@ -22,14 +29,14 @@ pub fn apuntar(app: &tauri::App, base: &str) -> Result<(), Box<dyn std::error::E
      * `window.__KAMPLES_CONFIG__` y, si no está, usa el dominio de producción.
      * Se inyecta antes de cargar la página para que todas las peticiones vayan
      * al backend empotrado; `location.origin` es el 127.0.0.1:4317 real. */
-    let configurar_api = "window.__KAMPLES_CONFIG__ = { serverUrl: window.location.origin + '/wp-json' };";
+    let configurar_api = script_arranque(sesion);
 
     /* [por que la raíz y no `index.html`] El router del front no tiene ruta
      * `/index.html`: renderiza "Pagina no encontrada". En `tauri://localhost`
      * el bundle servía el archivo directamente; desde el backend es una URL
      * más, y hay que pedir `/`, que es la que el router sí conoce. */
     let principal = WebviewWindowBuilder::new(app, "main", url(""))
-        .initialization_script(configurar_api)
+        .initialization_script(&configurar_api)
         .title(crate::marca::NOMBRE)
         .inner_size(1280.0, 800.0)
         .min_inner_size(900.0, 600.0)
@@ -51,7 +58,7 @@ pub fn apuntar(app: &tauri::App, base: &str) -> Result<(), Box<dyn std::error::E
     /* Popup de sincronización: sin decoración, siempre encima y oculta al
      * principio, igual que estaba declarada en `tauri.conf.json`. */
     let sync = WebviewWindowBuilder::new(app, "sync-panel", url("sync.html"))
-        .initialization_script(configurar_api)
+        .initialization_script(&configurar_api)
         .title(&format!("{} Sync", crate::marca::NOMBRE))
         .inner_size(380.0, 520.0)
         .decorations(false)
@@ -77,7 +84,7 @@ pub fn apuntar(app: &tauri::App, base: &str) -> Result<(), Box<dyn std::error::E
     });
 
     WebviewWindowBuilder::new(app, "config-sync", url("config.html"))
-        .initialization_script(configurar_api)
+        .initialization_script(&configurar_api)
         .title("Configuración")
         .inner_size(460.0, 500.0)
         .decorations(false)
@@ -86,6 +93,27 @@ pub fn apuntar(app: &tauri::App, base: &str) -> Result<(), Box<dyn std::error::E
         .build()?;
 
     Ok(())
+}
+
+/// Script que corre antes de la página: API base + sesión de la cuenta local.
+///
+/// [por que `localStorage` y no el Tauri Store] La ventana principal sirve el
+/// SPA compilado, no el bundle de `clients/desktop`: su restauración
+/// (`useInicializadorAuth`) lee `localStorage['kamples_auth_token']` y no conoce
+/// el Tauri Store. Escribir ahí es exactamente lo que hace un login normal.
+/// `localStorage` existe y es persistente antes de que cargue el script.
+fn script_arranque(sesion: Option<&str>) -> String {
+    let base = "window.__KAMPLES_CONFIG__ = { serverUrl: window.location.origin + '/wp-json' };";
+    let Some(token) = sesion else {
+        return base.to_string();
+    };
+    /* El token es base64url y no lleva comillas ni barras invertidas; aun así se
+     * escapa por si algún día se cambia el formato: un script roto deja la app en
+     * blanco justo cuando debía entrar sola. */
+    format!(
+        "{base}\ntry {{ localStorage.setItem('kamples_auth_token', \"{}\"); }} catch (e) {{}}",
+        token.replace('\\', "\\\\").replace('"', "\\\"")
+    )
 }
 
 /// Pone en la ventana el icono grande (barra de tareas y Alt+Tab).

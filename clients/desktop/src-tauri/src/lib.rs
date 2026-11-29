@@ -15,6 +15,10 @@ mod escritorio;
 /* Nombre e identidad de la marca: generado desde `marca.json`. */
 mod marca;
 
+/* Cuenta local con la que la app abre ya iniciada (admin). */
+#[cfg(desktop)]
+mod sesion_local;
+
 #[cfg(desktop)]
 use tauri::{
     menu::{Menu, MenuItem},
@@ -518,11 +522,16 @@ fn abrir_servicios(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let rutas = escritorio::ajustes::Rutas::detectar()
         .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
     match escritorio::ajustes::instancia_viva() {
-        Some(url) => escritorio::ventanas::apuntar(app, &url)?,
+        Some(url) => {
+            /* Ya hay una Kamples viva: ella creó la cuenta y tiene sesión. Aquí
+             * se pide otra para esta ventana sin tocar la base. */
+            let sesion = sesion_local::token_para_instancia_viva(&rutas).ok();
+            escritorio::ventanas::apuntar(app, &url, sesion.as_deref())?;
+        }
         None => match escritorio::arranque::arrancar(&rutas) {
-            Ok((url, servicio)) => {
+            Ok((url, sesion, servicio)) => {
                 app.manage(escritorio::arranque::Estado(std::sync::Mutex::new(Some(servicio))));
-                escritorio::ventanas::apuntar(app, &url)?;
+                escritorio::ventanas::apuntar(app, &url, sesion.as_deref())?;
             }
             Err(error) => {
                 escritorio::ventanas::mostrar_error(app, &error)?;

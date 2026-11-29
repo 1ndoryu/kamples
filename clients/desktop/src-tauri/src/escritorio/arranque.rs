@@ -27,8 +27,9 @@ pub struct Servicio {
 
 pub struct Estado(pub Mutex<Option<Servicio>>);
 
-/// Arranca todo y devuelve la URL que debe cargar la ventana.
-pub fn arrancar(r: &Rutas) -> Result<(String, Servicio), String> {
+/// Arranca todo y devuelve la URL que debe cargar la ventana y la sesión con
+/// la que debe abrir.
+pub fn arrancar(r: &Rutas) -> Result<(String, Option<String>, Servicio), String> {
     r.preparar_datos()?;
     exigir(&r.pg(), "PostgreSQL portable (carpeta pgsql)")?;
     ajustes::exigir_puerto_libre()?;
@@ -70,8 +71,21 @@ pub fn arrancar(r: &Rutas) -> Result<(String, Servicio), String> {
     debug_assert_eq!(backend.url, url_backend());
 
     let url = backend.url.clone();
+
+    /* Se entra DESPUÉS de que el backend contesta `/api/health`: el login es una
+     * petición HTTP más y antes no habría a quién preguntar. Si falla, la app
+     * arranca igual y pide entrar a mano; no se deja sin ventana por esto. */
+    let sesion = match crate::sesion_local::token_inicial(r, servidor.puerto) {
+        Ok(token) => Some(token),
+        Err(e) => {
+            guardar(&logs.join("cuenta-local.log"), &format!("{e}\n"));
+            None
+        }
+    };
+
     Ok((
         url,
+        sesion,
         Servicio {
             _backend: backend,
             _servidor: servidor,

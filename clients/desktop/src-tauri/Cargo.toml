@@ -31,6 +31,10 @@ serde_json = "1"
 # Secretos de firma de sesión: 32 bytes del generador del sistema, no de un hash
 # de reloj, que cualquiera podría reproducir.
 getrandom = "0.2"
+# Cuenta local (sesión ya iniciada al abrir): hash Argon2id con la misma
+# variante por defecto que el registro del backend, para que la fila creada aquí
+# valide en `/api/auth/login`. `std` activa el `OsRng` que genera la sal.
+argon2 = { version = "0.5", features = ["std"] }
 
 # Dependencias solo desktop (tray, drag-and-drop, window state, updater, fs2)
 [target.'cfg(not(target_os = "android"))'.dependencies]
