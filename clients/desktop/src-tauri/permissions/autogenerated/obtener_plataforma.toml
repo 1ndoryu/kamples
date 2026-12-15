@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-obtener-plataforma"
+description = "Enables the obtener_plataforma command without any pre-configured scope."
+commands.allow = ["obtener_plataforma"]
+
+[[permission]]
+identifier = "deny-obtener-plataforma"
+description = "Denies the obtener_plataforma command without any pre-configured scope."
+commands.deny = ["obtener_plataforma"]

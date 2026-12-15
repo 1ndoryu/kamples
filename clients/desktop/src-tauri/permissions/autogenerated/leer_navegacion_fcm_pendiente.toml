@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-leer-navegacion-fcm-pendiente"
+description = "Enables the leer_navegacion_fcm_pendiente command without any pre-configured scope."
+commands.allow = ["leer_navegacion_fcm_pendiente"]
+
+[[permission]]
+identifier = "deny-leer-navegacion-fcm-pendiente"
+description = "Denies the leer_navegacion_fcm_pendiente command without any pre-configured scope."
+commands.deny = ["leer_navegacion_fcm_pendiente"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-seleccionar-archivo"
+description = "Enables the seleccionar_archivo command without any pre-configured scope."
+commands.allow = ["seleccionar_archivo"]
+
+[[permission]]
+identifier = "deny-seleccionar-archivo"
+description = "Denies the seleccionar_archivo command without any pre-configured scope."
+commands.deny = ["seleccionar_archivo"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-leer-token-fcm-android"
+description = "Enables the leer_token_fcm_android command without any pre-configured scope."
+commands.allow = ["leer_token_fcm_android"]
+
+[[permission]]
+identifier = "deny-leer-token-fcm-android"
+description = "Denies the leer_token_fcm_android command without any pre-configured scope."
+commands.deny = ["leer_token_fcm_android"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-obtener-espacio-disponible"
+description = "Enables the obtener_espacio_disponible command without any pre-configured scope."
+commands.allow = ["obtener_espacio_disponible"]
+
+[[permission]]
+identifier = "deny-obtener-espacio-disponible"
+description = "Denies the obtener_espacio_disponible command without any pre-configured scope."
+commands.deny = ["obtener_espacio_disponible"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-obtener-tamano-archivo"
+description = "Enables the obtener_tamano_archivo command without any pre-configured scope."
+commands.allow = ["obtener_tamano_archivo"]
+
+[[permission]]
+identifier = "deny-obtener-tamano-archivo"
+description = "Denies the obtener_tamano_archivo command without any pre-configured scope."
+commands.deny = ["obtener_tamano_archivo"]
