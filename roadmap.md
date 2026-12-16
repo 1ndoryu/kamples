@@ -14,6 +14,8 @@ KAMPLES (`glory-rust-template`) es una plataforma de samples y música en migrac
 Nada en cola. `18AA-2` cerró el 2026-10-20 (ver `Agente/completados/tareas-2026-10-20.md`), con la
 nota de rescate de la rama dependabot que llevaba colgada.
 
+- [ ] `16CA-1` — **Bajar a cero los 949 hallazgos de `sentinela check --all`.** Plan: `../Agente/planes/plan-hallazgos-productos-2026-12-16.md` (ola 6). Bloques en orden: seguridad (271), async/red/BD (153), estructura (341), CSS (112), front (72). Hecho cuando `sentinela check --all` da 0, la compilación o el type-check pasan y las pruebas de lo tocado están en verde. · prioridad: media · urgencia: normal
+
 ## Bloqueos
 
 - Bloqueo `174A-116` — despliegue a Coolify: decisión de la usuaria (`plan-deploy-coolify-2026-06-30.md`). Migración inicial automática + healthcheck; deploy vía `coolify-manager-rs`; smoke test de producción + rollback. Se desbloquea con su confirmación explícita.
@@ -35,3 +37,5 @@ nota de rescate de la rama dependabot que llevaba colgada.
 - `Agente/planes/plan-calidad-sentinel-kamples-2026-10-13.md` — `13AA-1` — calidad Sentinel/VarSense en KAMPLES por lotes.
 - `Agente/planes/plan-clients-adapters-2026-04-20.md` — `174A-108` — adaptación de los clientes externos (scraper, mezclador, mobile, desktop) al backend Axum.
 - `Agente/planes/pendientes-deploy-kamples-2026-06-30.md` — `—` — pendientes post-sesión de deploy (fix SVG, healthcheck, Tauri).
+
+- `../Agente/planes/plan-hallazgos-productos-2026-12-16.md` — `16CA-1` — bajar a cero los hallazgos del gate; ola 6.
