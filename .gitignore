@@ -95,3 +95,6 @@ temp/
 .sentinel/
 .quality-reports/
 .runtime/
+
+# Agente (privado, fuera de GitHub)
+Agente/
